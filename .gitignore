@@ -1,0 +1,21 @@
+# Backend
+backend/venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/.env
+backend/*.egg-info/
+
+# Real business data (names, machines, entities, company name) — keep the matching
+# .example files committed instead; copy them over and fill in the real values locally
+backend/seed.py
+backend/seed_staff.py
+frontend/src/config.js
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# General
+.DS_Store
+*.log

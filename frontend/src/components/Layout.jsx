@@ -24,7 +24,7 @@ const NAV = [
     ],
   },
   {
-    heading: "People",
+    heading: "Staff",
     items: [
       ["/attendance", "Attendance", "attendance"],
       ["/payroll", "Payroll", "payroll"],

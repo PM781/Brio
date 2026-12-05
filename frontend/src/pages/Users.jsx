@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import api, { errorMessage } from "../api/client";
 import Layout from "../components/Layout";
 
-const ROLE_LABEL = { admin: "Admin", manager: "Manager", accountant: "Accountant", labourer: "Labourer", data_entry: "Data entry (old)" };
+const ROLE_LABEL = { admin: "Admin", manager: "Director", accountant: "Accountant", labourer: "Labourer", data_entry: "Data entry (old)" };
 const label = (r) => ROLE_LABEL[r] || r;
 
 export default function Users() {

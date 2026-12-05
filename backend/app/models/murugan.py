@@ -2,10 +2,10 @@ from sqlalchemy import Column, Integer, String, Numeric, Date
 
 from app.db.base import Base
 
-# This tracks a specific outside murugan who supplies boulders. Their account
-# (explosives, fuel issued to their transport, and payments) is tracked as its
-# own module rather than folded into the generic vendor/ledger tables — matches
-# how the business actually keeps this data separate today.
+# Murugan is BCC's boulder supplier. His account (explosives, fuel issued to
+# his transport, and payments) is tracked as its own module rather than
+# folded into the generic vendor/ledger tables — matches how the business
+# actually keeps this data separate today.
 
 
 class MuruganExplosivesOrder(Base):
@@ -66,7 +66,7 @@ class MuruganRate(Base):
 
 
 class MuruganOpening(Base):
-    """What we owed the murugan at the start of `month_start` (negative = the murugan owed us)."""
+    """What BCC owed Murugan at the start of `month_start` (negative = Murugan owed BCC)."""
     __tablename__ = "murugan_opening"
 
     id = Column(Integer, primary_key=True)
@@ -75,7 +75,7 @@ class MuruganOpening(Base):
 
 
 class MuruganService(Base):
-    """Work the murugan did for us and is paid for: excavator hours, shifting loads, drilling, soil lifting."""
+    """Work Murugan did for BCC and is paid for: excavator hours, shifting loads, drilling, soil lifting."""
     __tablename__ = "murugan_services"
 
     id = Column(Integer, primary_key=True)

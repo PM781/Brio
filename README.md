@@ -1,11 +1,7 @@
 # Brio — Stone Crushing Unit Production Management
 
-A production, materials, and finance management system for a stone crushing
-unit. The real company name, staff roster and machine list are kept out of
-this repo on purpose: `backend/seed.py`, `backend/seed_staff.py` and
-`frontend/src/config.js` are gitignored. Copy the matching `.example` file
-(`seed.example.py`, `seed_staff.example.py`, `config.example.js`) to the
-non-`.example` name and fill in the real details locally.
+A production, materials, and finance management system for SBC (Sharanya
+Bharath Constructions Pvt Ltd) / BCC's stone crushing unit.
 
 ## Architecture
 

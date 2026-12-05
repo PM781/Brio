@@ -14,18 +14,18 @@ const ENTRY_TABS = {
     label: "Explosives",
     fields: [["thota_box", "Gel / thota box"], ["booster", "Booster / connector"], ["nonel_3mtr", "Nonel 3 mtr"], ["nonel_4mtr", "Nonel 4 mtr"], ["no_ed", "No ED"], ["solar_ed", "Solar ED"]].map(([k, l]) => ({ key: k, label: l, type: "number", step: "1", init: "" })),
     cols: [["Date", (r) => r.date], ["Gel", (r) => r.thota_box], ["Booster", (r) => r.booster], ["3 mtr", (r) => r.nonel_3mtr], ["4 mtr", (r) => r.nonel_4mtr], ["No ED", (r) => r.no_ed], ["Solar ED", (r) => r.solar_ed]],
-    note: "Quantities ordered for the murugan. They are charged to the murugan's account at the rates in Setup.",
+    note: "Quantities ordered for Murugan. They are charged to his account at the rates in Setup.",
   },
   fuel: {
     label: "Diesel",
     fields: [{ key: "issuer", label: "Issued by", type: "text", init: "" }, { key: "receiver", label: "Received by", type: "text", init: "" }, { key: "litres", label: "Litres", type: "number", step: "any", init: "", required: true }, { key: "rate", label: "Rate per litre (₹)", type: "number", step: "any", init: "" }],
     cols: [["Date", (r) => r.date], ["Issued by", (r) => r.issuer || "-"], ["Received by", (r) => r.receiver || "-"], ["Litres", (r) => num(r.litres)], ["Rate", (r) => (r.rate ? "₹" + Number(r.rate).toFixed(2) : "-")]],
-    note: "Diesel is charged to the murugan at the diesel rate in Setup, which can differ from the purchase rate noted here.",
+    note: "Diesel is charged to Murugan at the diesel rate in Setup, which can differ from the purchase rate noted here.",
   },
   payments: {
     label: "Payments",
     fields: [{ key: "cash_amount", label: "Cash (₹)", type: "number", step: "any", init: "" }, { key: "phonepe_amount", label: "PhonePe (₹)", type: "number", step: "any", init: "" },
-      { key: "kind", label: "Type", type: "select", init: "payment", options: [["payment", "Payment to murugan"], ["gst", "GST payment (RTGS), kept separate"]] }, { key: "remarks", label: "Remarks", type: "text", init: "" }],
+      { key: "kind", label: "Type", type: "select", init: "payment", options: [["payment", "Payment to Murugan"], ["gst", "GST payment (RTGS)"]] }, { key: "remarks", label: "Remarks", type: "text", init: "" }],
     cols: [["Date", (r) => r.date], ["Type", (r) => (r.kind === "gst" ? "GST" : "Payment")], ["Cash", (r) => inr(r.cash_amount)], ["PhonePe", (r) => inr(r.phonepe_amount)], ["Total", (r) => inr(r.total_amount)], ["Remarks", (r) => r.remarks || "-"]],
     note: "GST payments are listed here but do not enter the monthly balance.",
   },
@@ -34,10 +34,10 @@ const ENTRY_TABS = {
     fields: [{ key: "kind", label: "Work", type: "select", init: "machine_hours", options: SERVICE_KINDS }, { key: "quantity", label: "Hours / loads / units", type: "number", step: "any", init: "", required: true },
       { key: "rate", label: "Rate (₹)", type: "number", step: "any", init: "", required: true }, { key: "remarks", label: "Remarks", type: "text", init: "" }],
     cols: [["Date", (r) => r.date], ["Work", (r) => kindLabel(r.kind)], ["Qty", (r) => num(r.quantity)], ["Rate", (r) => inr(r.rate)], ["Amount", (r) => inr(r.amount)], ["Remarks", (r) => r.remarks || "-"]],
-    note: "Work the murugan did for us and is paid for. It adds to what we owe them.",
+    note: "Work Murugan did for BCC and is paid for. It adds to what BCC owes him.",
   },
   labour: {
-    label: "Labour (Tupil)",
+    label: "Labourer",
     fields: [{ key: "cash_amount", label: "Cash (₹)", type: "number", step: "any", init: "" }, { key: "phonepe_amount", label: "PhonePe (₹)", type: "number", step: "any", init: "" }],
     cols: [["Date", (r) => r.date], ["Cash", (r) => inr(r.cash_amount)], ["PhonePe", (r) => inr(r.phonepe_amount)], ["Total", (r) => inr(r.total_amount)]],
     note: "Payments to the new labour (Tupil sheet). Tracked separately and not part of the monthly balance.",
@@ -137,9 +137,9 @@ function StatementTab({ month }) {
         <p className="error">Rates missing for: {s.missing_rates.join(", ")}. Set them in Setup, or the amounts below will be too low.</p>
       )}
       <div className="stats">
-        <Stat label="Opening balance" value={inr(s.opening)} hint={s.opening >= 0 ? "We owed the murugan" : "The murugan owed us"} />
+        <Stat label="Opening balance" value={inr(s.opening)} hint={s.opening >= 0 ? "BCC owed Murugan" : "Murugan owed BCC"} />
         <Stat label="Boulders supplied" value={`${tonnes(s.tonnes)} t`} hint={`${s.tickets} ticket${s.tickets === 1 ? "" : "s"} · ${inr(s.boulders_amount)}`} />
-        <Stat label="Closing balance" value={inr(Math.abs(s.closing))} hint={owes ? "We owe the murugan" : "The murugan owes us"} />
+        <Stat label="Closing balance" value={inr(Math.abs(s.closing))} hint={owes ? "BCC owes Murugan" : "Murugan owes BCC"} />
       </div>
 
       <h2>Statement</h2>
@@ -156,13 +156,13 @@ function StatementTab({ month }) {
               <tr key={x.item}><td>Less: {x.item} supplied</td><td>{num(x.quantity)}</td><td>{inr(x.rate)}</td><td>-{inr(x.amount)}</td></tr>
             ))}
             <tr><td>Less: payments (cash {inr(s.payments.cash)}, PhonePe {inr(s.payments.phonepe)})</td><td></td><td></td><td>-{inr(s.payments.total)}</td></tr>
-            <tr className="total"><td>Closing balance ({owes ? "we owe the murugan" : "the murugan owes us"})</td><td></td><td></td><td>{inr(s.closing)}</td></tr>
+            <tr className="total"><td>Closing balance ({owes ? "BCC owes Murugan" : "Murugan owes BCC"})</td><td></td><td></td><td>{inr(s.closing)}</td></tr>
           </tbody>
         </table>
       </div>
       <p className="hint">
         Closing = opening + boulders + services - supplies - payments. Boulder tonnage comes from weighbridge tickets entered as
-        incoming, whose party name matches the murugan.
+        incoming, with "Murugan" in the party name.
       </p>
     </>
   );
@@ -210,7 +210,7 @@ function SetupTab() {
 
       <h2>Opening balance</h2>
       <p className="hint" style={{ marginTop: 0 }}>
-        {data?.opening ? `Current: ${inr(data.opening.amount)} at the start of ${data.opening.month_start}.` : "Not set yet."} Use a positive figure if we owed the murugan, negative if the murugan owed us.
+        {data?.opening ? `Current: ${inr(data.opening.amount)} at the start of ${data.opening.month_start}.` : "Not set yet."} Use a positive figure if BCC owed Murugan, negative if Murugan owed BCC.
       </p>
       <form className="card" onSubmit={(e) => { e.preventDefault(); post("/murugan/opening", open, "Opening balance saved."); }}>
         <label>Balance at the start of<input type="month" value={open.month} onChange={(e) => setOpen({ ...open, month: e.target.value })} required /></label>

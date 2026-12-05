@@ -1,6 +1,6 @@
-"""The murugan's account: boulders they supply, what we supply back, services, payments and the monthly statement.
+"""Murugan's account: boulders he supplies, what BCC supplies back, services, payments and the monthly statement.
 
-Statement for a month (positive = we owe the murugan):
+Statement for a month (positive = BCC owes Murugan):
     closing = opening + boulders (tonnes x rate) + services - supplies (diesel + explosives) - payments
 Boulder tonnage comes from weighbridge tickets (inbound, party name contains "Murugan").
 """
@@ -71,8 +71,7 @@ def _month_figures(db: Session, first: dt.date):
     ts = func.coalesce(WeighbridgeTicket.load_weight_time, WeighbridgeTicket.created_at)
     kg, n = (
         db.query(func.coalesce(func.sum(WeighbridgeTicket.net_weight), 0), func.count(WeighbridgeTicket.id))
-        .filter(WeighbridgeTicket.direction == "inbound",
-                WeighbridgeTicket.counterparty_name.ilike("%Murugan%"),
+        .filter(WeighbridgeTicket.direction == "inbound", WeighbridgeTicket.counterparty_name.ilike("%murugan%"),
                 ts >= start_dt, ts < end_dt)
         .one()
     )
@@ -111,7 +110,7 @@ def _month_figures(db: Session, first: dt.date):
     services_total = sum(s["amount"] for s in services.values())
 
     pays = db.query(MuruganPayment).filter(MuruganPayment.date >= first, MuruganPayment.date <= last,
-                                              MuruganPayment.kind == "payment").all()
+                                           MuruganPayment.kind == "payment").all()
     cash, phonepe, paid = (sum(_f(getattr(p, c)) for p in pays) for c in ("cash_amount", "phonepe_amount", "total_amount"))
 
     movement = boulders_amt + services_total - supplies_total - paid

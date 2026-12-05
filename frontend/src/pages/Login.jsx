@@ -61,7 +61,7 @@ export default function Login() {
           </button>
           {error && <p className="error">{error}</p>}
           <p className="muted small">
-            Trouble signing in? {SUPPORT.email} &middot; {SUPPORT.phone}
+            Trouble signing in?
           </p>
         </form>
       </div>

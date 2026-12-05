@@ -2,7 +2,7 @@
 
 Statement for a month (positive = we owe the murugan):
     closing = opening + boulders (tonnes x rate) + services - supplies (diesel + explosives) - payments
-Boulder tonnage comes from weighbridge tickets (inbound, party name matches settings.MURUGAN_PARTY_MATCH).
+Boulder tonnage comes from weighbridge tickets (inbound, party name contains "Murugan").
 """
 import calendar
 import datetime as dt
@@ -15,7 +15,6 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
-from app.core.config import settings
 from app.core.timeutil import IST
 from app.db.session import get_db
 from app.models.audit_log import AuditLog
@@ -73,7 +72,7 @@ def _month_figures(db: Session, first: dt.date):
     kg, n = (
         db.query(func.coalesce(func.sum(WeighbridgeTicket.net_weight), 0), func.count(WeighbridgeTicket.id))
         .filter(WeighbridgeTicket.direction == "inbound",
-                WeighbridgeTicket.counterparty_name.ilike(f"%{settings.MURUGAN_PARTY_MATCH}%"),
+                WeighbridgeTicket.counterparty_name.ilike("%Murugan%"),
                 ts >= start_dt, ts < end_dt)
         .one()
     )

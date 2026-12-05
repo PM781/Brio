@@ -20,9 +20,9 @@ LIST = [
     # Crusher labour
     (20, "Crusher Labourer 1", "Crusher operator", "crusher"),
     (21, "Crusher Labourer 2", "Crusher labour", "crusher"),
-    # Murugan's team
-    (30, "Murugan Owner", "Owner", "murugan"),
-    (31, "Murugan Driver", "Driver", "murugan"),
+    # Contractor's team
+    (30, "Contractor Owner", "Owner", "murugan"),
+    (31, "Contractor Driver", "Driver", "murugan"),
 ]
 
 

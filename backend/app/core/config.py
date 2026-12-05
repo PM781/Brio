@@ -18,10 +18,6 @@ class Settings(BaseSettings):
     ANTHROPIC_API_KEY: str = ""
     ANTHROPIC_MODEL: str = "claude-sonnet-5-5"
 
-    # Text to match (case-insensitive) in an inbound ticket's party name to count it as boulders
-    # supplied by the murugan tracked on the Murugan account page.
-    MURUGAN_PARTY_MATCH: str = "murugan"
-
     class Config:
         env_file = ".env"
 

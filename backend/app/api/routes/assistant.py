@@ -19,6 +19,7 @@ from app.db.session import get_db
 
 router = APIRouter()
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 
 def _today() -> dt.date:
@@ -137,35 +138,70 @@ def offline_summary(fc: dict) -> str:
     )
 
 
+def _ai_configured() -> bool:
+    return bool(settings.GEMINI_API_KEY) or bool(settings.ANTHROPIC_API_KEY)
+
+
 @router.get("/outlook")
 def outlook(db: Session = Depends(get_db)):
-    return {"ai_configured": bool(settings.ANTHROPIC_API_KEY), "forecast": forecast(db)}
+    return {"ai_configured": _ai_configured(), "forecast": forecast(db)}
+
+
+def _call_gemini(system: str, messages: list[Msg]) -> str:
+    # Gemini has no separate "system" field on this endpoint version; it takes a system_instruction
+    # block instead, and uses role "model" where Anthropic/OpenAI use "assistant".
+    contents = [{"role": ("model" if m.role == "assistant" else "user"), "parts": [{"text": m.content}]} for m in messages]
+    r = requests.post(
+        GEMINI_URL.format(model=settings.GEMINI_MODEL),
+        params={"key": settings.GEMINI_API_KEY},
+        json={
+            "system_instruction": {"parts": [{"text": system}]},
+            "contents": contents,
+            "generationConfig": {"maxOutputTokens": 900},
+        },
+        timeout=45,
+    )
+    if r.status_code != 200:
+        detail = ""
+        try:
+            detail = r.json().get("error", {}).get("message", "")
+        except Exception:
+            pass
+        raise RuntimeError(f"AI service returned {r.status_code}. {detail}".strip())
+    data = r.json()
+    parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    return "".join(p.get("text", "") for p in parts).strip()
+
+
+def _call_anthropic(system: str, messages: list[Msg]) -> str:
+    r = requests.post(
+        ANTHROPIC_URL,
+        headers={"x-api-key": settings.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+        json={"model": settings.ANTHROPIC_MODEL, "max_tokens": 900, "system": system,
+              "messages": [{"role": m.role, "content": m.content} for m in messages]},
+        timeout=45,
+    )
+    if r.status_code != 200:
+        detail = ""
+        try:
+            detail = r.json().get("error", {}).get("message", "")
+        except Exception:
+            pass
+        raise RuntimeError(f"AI service returned {r.status_code}. {detail}".strip())
+    return "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text").strip()
 
 
 @router.post("/chat")
 def chat(body: ChatIn, db: Session = Depends(get_db)):
     fc = forecast(db)
-    if not settings.ANTHROPIC_API_KEY:
+    if not _ai_configured():
         return {"reply": offline_summary(fc), "ai_used": False, "note": "No AI key is set on the server, so this is the numbers-only outlook."}
     ctx = business_context(db)
     import json
     system = SYSTEM + "\n\nBUSINESS DATA (JSON):\n" + json.dumps(ctx, default=str)
     try:
-        r = requests.post(
-            ANTHROPIC_URL,
-            headers={"x-api-key": settings.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-            json={"model": settings.ANTHROPIC_MODEL, "max_tokens": 900, "system": system,
-                  "messages": [{"role": m.role, "content": m.content} for m in body.messages]},
-            timeout=45,
-        )
-        if r.status_code != 200:
-            detail = ""
-            try:
-                detail = r.json().get("error", {}).get("message", "")
-            except Exception:
-                pass
-            raise RuntimeError(f"AI service returned {r.status_code}. {detail}".strip())
-        reply = "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text").strip()
+        # Gemini first if both happen to be set — it's the free one, meant for the review deployment.
+        reply = _call_gemini(system, body.messages) if settings.GEMINI_API_KEY else _call_anthropic(system, body.messages)
         return {"reply": reply or offline_summary(fc), "ai_used": True, "note": None}
     except Exception as e:  # no internet, bad key, timeout...
         return {"reply": offline_summary(fc), "ai_used": False, "note": f"Could not reach the AI service ({e}). Showing the numbers-only outlook."}

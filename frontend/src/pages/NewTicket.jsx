@@ -80,7 +80,7 @@ export default function NewTicket() {
 
   return (
     <Layout title="New weighbridge ticket">
-      <form className="card" onSubmit={handleSubmit}>
+      <form className="card two-col" onSubmit={handleSubmit}>
         <label>
           Ticket number
           <input value={form.ticket_number} onChange={set("ticket_number")} required />
@@ -125,7 +125,7 @@ export default function NewTicket() {
             ))}
           </select>
         </label>
-        <div className="row">
+        <div className="row span-2">
           <input placeholder="Not listed? Type vehicle no." value={newVehicle} onChange={(e) => setNewVehicle(e.target.value)} />
           <button type="button" onClick={addVehicle}>
             Add vehicle
@@ -150,7 +150,7 @@ export default function NewTicket() {
           Loaded weight (kg)
           <input type="number" step="any" min="0" value={form.loaded_weight} onChange={set("loaded_weight")} required />
         </label>
-        {net !== null && <p>Net weight: <strong>{net.toLocaleString()} kg</strong>{net < 0 && " (loaded is less than empty)"}</p>}
+        {net !== null && <p className="span-2">Net weight: <strong>{net.toLocaleString()} kg</strong>{net < 0 && " (loaded is less than empty)"}</p>}
         <label>
           Rate (per tonne)
           <input type="number" step="any" min="0" value={form.rate} onChange={set("rate")} />
@@ -167,9 +167,9 @@ export default function NewTicket() {
             <option value="outstanding">Outstanding</option>
           </select>
         </label>
-        <button type="submit">Save ticket</button>
-        {msg && <p className="ok">{msg}</p>}
-        {error && <p className="error">{error}</p>}
+        <button type="submit" className="span-2">Save ticket</button>
+        {msg && <p className="ok span-2">{msg}</p>}
+        {error && <p className="error span-2">{error}</p>}
       </form>
     </Layout>
   );

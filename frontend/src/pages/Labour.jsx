@@ -4,7 +4,7 @@ import Layout from "../components/Layout";
 import { inr, isoDate } from "../format";
 import { Stat } from "../components/SummaryView";
 
-const TYPES = [["crusher", "Crusher labour"], ["plant", "Plant labour"], ["driller", "Drillers"]];
+const TYPES = [["crusher", "Crusher labour"], ["plant", "Plant labour"], ["driller", "Drillers"], ["office", "Accountant"]];
 const typeLabel = (k) => (TYPES.find(([key]) => key === k) || [k, k])[1];
 
 function monthStart() {

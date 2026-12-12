@@ -23,9 +23,13 @@ export default function Payroll() {
     e.preventDefault();
     setMsg(""); setError("");
     const person = data.rows.find((r) => String(r.id) === String(form.staff_id));
+    // crusher/plant labour keep their own category; anyone else paid through Payroll (office staff
+    // like the accountant, drivers, managers, contractor's own team) is filed as "office" rather than
+    // being silently lumped into "plant", which would otherwise inflate the plant labour totals.
+    const labourType = person?.group === "crusher" ? "crusher" : person?.group === "plant" ? "plant" : "office";
     try {
       await api.post("/labour/", {
-        date: form.date, staff_id: Number(form.staff_id), labour_type: person?.group === "crusher" ? "crusher" : "plant", pay_type: "monthly",
+        date: form.date, staff_id: Number(form.staff_id), labour_type: labourType, pay_type: "monthly",
         amount: form.amount || "0", advance_amount: form.advance_amount || "0", payment_mode: form.payment_mode,
       });
       setMsg("Recorded."); setForm((f) => ({ ...f, amount: "", advance_amount: "" })); await load();

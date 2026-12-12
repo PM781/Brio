@@ -1,0 +1,18 @@
+# Runs on the SITE mini-PC only, not the cloud VPS. Pushes unsynced tickets/expenses out every
+# 5 minutes whenever there's internet (see backend/app/sync/outbox.py).
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now brio-sync
+[Unit]
+Description=Brio site->cloud sync job
+After=network.target postgresql.service
+
+[Service]
+User=brio
+WorkingDirectory=/opt/brio/backend
+EnvironmentFile=/opt/brio/backend/.env
+ExecStart=/opt/brio/backend/.venv/bin/python -m app.sync.outbox
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

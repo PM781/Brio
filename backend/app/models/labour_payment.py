@@ -8,7 +8,7 @@ class LabourPayment(Base):
 
     id = Column(Integer, primary_key=True)
     date = Column(Date, nullable=False)
-    labour_type = Column(String, nullable=False)  # "crusher" | "plant" | "driller"
+    labour_type = Column(String, nullable=False)  # "crusher" | "plant" | "driller" | "office"
     pay_type = Column(String, nullable=False)  # "monthly" | "weekly"
     worker_name = Column(String, nullable=True)
     staff_id = Column(Integer, ForeignKey("staff.id"), nullable=True)  # who was paid, when picked from the staff list

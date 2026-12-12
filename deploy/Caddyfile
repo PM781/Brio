@@ -1,0 +1,15 @@
+# Copy to /etc/caddy/Caddyfile on the cloud VPS, replace the domain, then:
+#   sudo systemctl reload caddy
+# Caddy gets and renews the TLS certificate automatically — nothing else to configure for HTTPS.
+
+brio.yourdomain.com {
+	# Built frontend (after `npm run build`, copy frontend/dist/* here)
+	root * /var/www/brio
+	file_server
+	try_files {path} /index.html   # SPA routing: unknown paths fall back to index.html
+
+	# Backend API, reverse-proxied under /api so one domain serves both
+	handle_path /api/* {
+		reverse_proxy localhost:8000
+	}
+}

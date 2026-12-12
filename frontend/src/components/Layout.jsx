@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Navigate, useNavigate } from "react-router-dom";
 import AssistantPanel from "./AssistantPanel";
 import { COMPANY, SUPPORT, TEAM, PROJECT } from "../config";
@@ -24,7 +24,7 @@ const NAV = [
     ],
   },
   {
-    heading: "Staff",
+    heading: "People",
     items: [
       ["/attendance", "Attendance", "attendance"],
       ["/payroll", "Payroll", "payroll"],
@@ -45,6 +45,20 @@ const NAV = [
 export default function Layout({ title, children }) {
   const navigate = useNavigate();
   const [aiOpen, setAiOpen] = useState(false);
+  const sidebarRef = useRef(null);
+
+  // Every page mounts its own <Layout>, so the sidebar is a brand-new DOM node on every navigation
+  // and would otherwise always start scrolled to the top. Remember where it was and restore it, so
+  // clicking a link near the bottom of the nav (e.g. Users) doesn't visibly jump the list back up.
+  useEffect(() => {
+    const el = sidebarRef.current;
+    if (!el) return undefined;
+    const saved = sessionStorage.getItem("brio_sidebar_scroll");
+    if (saved) el.scrollTop = Number(saved) || 0;
+    const onScroll = () => sessionStorage.setItem("brio_sidebar_scroll", String(el.scrollTop));
+    el.addEventListener("scroll", onScroll);
+    return () => el.removeEventListener("scroll", onScroll);
+  }, []);
   let token = null;
   try {
     token = localStorage.getItem("token");
@@ -103,7 +117,7 @@ export default function Layout({ title, children }) {
       </header>
 
       <div className="body">
-        <aside className="sidebar">
+        <aside className="sidebar" ref={sidebarRef}>
           <nav>
             {groups.map((g) => (
               <div className="nav-group" key={g.heading}>

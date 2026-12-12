@@ -1,0 +1,17 @@
+# Copy to /etc/systemd/system/brio-backend.service on the cloud VPS, then:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now brio-backend
+[Unit]
+Description=Brio backend (cloud, read-only mirror)
+After=network.target postgresql.service
+
+[Service]
+User=brio
+WorkingDirectory=/opt/brio/backend
+EnvironmentFile=/opt/brio/backend/.env
+ExecStart=/opt/brio/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -67,6 +67,9 @@ button:hover { background: var(--accent-dark); border-color: var(--accent-dark);
 .error { color: var(--danger); margin: 0; } .ok { color: var(--ok); margin: 0; }
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: grid; gap: 14px; max-width: 520px; }
+.card.two-col { max-width: 760px; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+.card.two-col .span-2 { grid-column: 1 / -1; }
+@media (max-width: 720px) { .card.two-col { grid-template-columns: 1fr; } }
 .row { display: flex; gap: 8px; } .row input { flex: 1; } .row select { flex: 0 0 auto; }
 .picker { align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
 .picker input { flex: 0 0 auto; }

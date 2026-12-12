@@ -1,4 +1,4 @@
-"""Labour payments: wages and advances for crusher, plant and driller labour."""
+"""Labour payments: wages and advances for crusher, plant, driller labour, and office/monthly staff."""
 import datetime as dt
 from decimal import Decimal
 from typing import Literal, Optional
@@ -19,7 +19,7 @@ router = APIRouter()
 
 class LabourCreate(BaseModel):
     date: dt.date
-    labour_type: Literal["crusher", "plant", "driller"]
+    labour_type: Literal["crusher", "plant", "driller", "office"]
     pay_type: Literal["monthly", "weekly"]
     worker_name: Optional[str] = None
     staff_id: Optional[int] = None
